@@ -1,8 +1,10 @@
 name: Release
 
-# Tags are the release mechanism: pushing `<plugin-id>@<version>` publishes
-# exactly that plugin at exactly that version. Every other plugin is untouched,
-# so plugins version independently in one repository.
+# Tags are the release mechanism: pushing `<plugin-id>@<version>` on the
+# community branch publishes exactly that plugin at exactly that version as a
+# release of NarraLeaf/Plugins. Every other plugin is untouched. A registration
+# pull request to master then lists it in Studio's store; the registry sees the
+# release already exists and leaves it as it is.
 on:
   push:
     tags:
@@ -47,6 +49,8 @@ jobs:
       # The tag must agree with what is committed, otherwise the published
       # artifact would not match the source anyone can read at that tag. Checked
       # before anything is built, so a bad tag costs one runner and not four.
+      # Listing the release in the store is a separate step: a registration pull
+      # request to master (see CONTRIBUTING.md there).
       - name: Verify tag matches committed version
         run: |
           node -e "
@@ -63,17 +67,7 @@ jobs:
               console.error('Tag version ' + version + ' != manifest.json version ' + manifest.version);
               process.exit(1);
             }
-            const index = JSON.parse(fs.readFileSync('index.json', 'utf-8'));
-            const entry = index.plugins.find(p => p.id === id);
-            if (!entry) {
-              console.error(id + ' is not listed in index.json — merge the registry entry before tagging');
-              process.exit(1);
-            }
-            if (entry.version !== version) {
-              console.error('index.json lists ' + id + '@' + entry.version + ' — regenerate and merge it before tagging');
-              process.exit(1);
-            }
-            console.log('Tag, manifest and index.json all agree on ' + id + '@' + version);
+            console.log('Tag and manifest agree on ' + id + '@' + version);
           "
         env:
           ID: ${{ steps.tag.outputs.id }}
