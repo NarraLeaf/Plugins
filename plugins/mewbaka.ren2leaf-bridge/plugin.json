@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/registration.schema.json",
+  "repository": "https://github.com/NarraLeaf/Plugins/tree/community/plugins/mewbaka.ren2leaf-bridge",
+  "download": "https://github.com/NarraLeaf/Plugins/releases/download/mewbaka.ren2leaf-bridge%400.3.0/mewbaka.ren2leaf-bridge-0.3.0.zip",
+  "license": "MPL-2.0",
+  "categories": [
+    "workflow",
+    "integration"
+  ],
+  "keywords": [
+    "narraleaf",
+    "narraleaf-studio-plugin",
+    "ren2leaf",
+    "renpy",
+    "migration",
+    "agent",
+    "mcp"
+  ],
+  "studioVersion": ">=1.8.0",
+  "locales": {
+    "zh-CN": {
+      "name": "Ren2Leaf Bridge",
+      "description": "把 Ren2Leaf 补充包带进项目，让移植 Ren'Py 游戏的 Agent 在 Studio 里查询补充包、记录进度、向作者提问"
+    }
+  }
+}

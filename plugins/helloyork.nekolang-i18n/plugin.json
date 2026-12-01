@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schema/registration.schema.json",
+  "repository": "https://github.com/NarraLeaf/Plugins/tree/community/plugins/helloyork.nekolang-i18n",
+  "download": "https://github.com/NarraLeaf/Plugins/releases/download/helloyork.nekolang-i18n%401.3.0/helloyork.nekolang-i18n-1.3.0.zip",
+  "license": "MPL-2.0",
+  "categories": [
+    "theme"
+  ],
+  "keywords": [
+    "narraleaf",
+    "narraleaf-studio-plugin",
+    "locale",
+    "language-pack",
+    "i18n",
+    "chinese",
+    "catgirl"
+  ],
+  "studioVersion": ">=1.0.0"
+}

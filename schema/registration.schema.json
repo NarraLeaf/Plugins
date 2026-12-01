@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/NarraLeaf/Plugins/blob/master/schema/registration.schema.json",
+  "title": "NarraLeaf plugin registration",
+  "description": "plugins/<id>/plugin.json: what the store lists that the package does not carry. scripts/register.mjs writes it; scripts/validate.mjs checks it.",
+  "type": "object",
+  "required": ["repository", "download", "license", "categories"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "repository": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "The plugin's source repository."
+    },
+    "download": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://",
+      "description": "The release zip this version was built into. CI checks it against manifest.json and the icon beside this file; on merge it is republished as this repository's own release, which is what Studio installs."
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "SPDX licence identifier, e.g. MIT."
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": ["blueprint", "ui", "assets", "story", "workflow", "integration", "theme", "other"]
+      }
+    },
+    "keywords": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "homepage": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "studioVersion": {
+      "type": "string",
+      "description": "Semver range of Studio versions the plugin runs on, e.g. >=1.0.0. Studio enforces it."
+    },
+    "locales": {
+      "type": "object",
+      "description": "Localized store listing by BCP-47 tag.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  }
+}

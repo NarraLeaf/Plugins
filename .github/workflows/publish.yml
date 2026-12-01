@@ -1,0 +1,42 @@
+name: Publish
+
+# Republishes every registered version that has no release here yet: the zip a
+# merged registration names is downloaded, checked exactly as the pull request
+# was, and attached to this repository's own `<id>@<version>` release. Studio's
+# store installs only these copies (see scripts/publish.mjs).
+#
+# Releases created with the workflow token raise no events for other workflows,
+# so the GitCode copy is called from here rather than left to the release event.
+on:
+  push:
+    branches: [master]
+    paths: ["plugins/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish new versions
+    if: github.repository == 'NarraLeaf/Plugins'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Publish
+        run: node scripts/publish.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  mirror:
+    name: Mirror to GitCode
+    needs: publish
+    uses: ./.github/workflows/mirror-gitcode.yml
+    secrets:
+      GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}

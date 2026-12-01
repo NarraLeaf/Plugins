@@ -55,7 +55,7 @@
         "publisher": { "type": "string" },
         "path": {
           "type": "string",
-          "description": "Source directory in this repository."
+          "description": "The plugin's registration directory in this repository: plugin.json, and the manifest and icon copied from the reviewed package."
         },
         "targets": {
           "type": "array",
@@ -89,6 +89,11 @@
           "description": "Thumbnail for the store list, pinned to the release tag so an entry's picture cannot change under it. Present only when the manifest declares an icon."
         },
         "homepage": { "type": "string", "format": "uri" },
+        "source": {
+          "type": "string",
+          "format": "uri",
+          "description": "Where the plugin's source lives, from plugin.json. The package itself is always this repository's own release."
+        },
         "studioVersion": {
           "type": "string",
           "description": "Semver range of Studio versions this plugin runs on. Studio enforces it: the store withholds the install/update button outside the range, and the install handler refuses. Supported: *, exact versions, > >= < <= =, ^, ~, space-separated AND, || OR. A range Studio cannot parse is treated as *."
@@ -127,7 +132,7 @@
           "type": "object",
           "required": ["tag", "page", "download"],
           "additionalProperties": false,
-          "description": "Derived from (id, version), not from the GitHub API.",
+          "description": "Derived from (id, version), not from the GitHub API. Always this repository's own release: the reviewed zip, republished on merge.",
           "properties": {
             "tag": { "type": "string" },
             "page": { "type": "string", "format": "uri" },

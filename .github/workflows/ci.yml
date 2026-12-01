@@ -2,101 +2,44 @@ name: CI
 
 on:
   pull_request:
+    branches: [master]
   push:
-    branches: [master, develop]
+    branches: [master]
+
+permissions:
+  contents: read
 
 jobs:
   registry:
     name: Registry
     runs-on: ubuntu-latest
-    outputs:
-      plugins: ${{ steps.discover.outputs.plugins }}
-      has-plugins: ${{ steps.discover.outputs.has-plugins }}
     steps:
+      # Full history, so the base of a pull request is there to compare with.
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
 
-      # Nothing in the repository ships an icon, so without this the icon rules
-      # would only ever run against a contributor's plugin.
       - name: Test the registry tooling
         run: node --test scripts/lib/*.test.mjs
 
-      # Runs the same manifest validator Studio uses at install time, so a
-      # plugin that passes CI is one Studio will accept.
-      - name: Validate manifests
+      # Offline: plugin.json, and the copied manifest against the same validator
+      # Studio uses at install time.
+      - name: Validate registrations
         run: node scripts/validate.mjs
 
       - name: Check index.json is in sync
         run: node scripts/generate-index.mjs --check
 
-      - name: Discover plugins
-        id: discover
-        run: |
-          plugins=$(node -e "import('./scripts/lib/plugins.mjs').then(m => console.log(JSON.stringify(m.listPluginDirs())))")
-          echo "plugins=$plugins" >> "$GITHUB_OUTPUT"
-          if [ "$plugins" = "[]" ]; then
-            echo "has-plugins=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "has-plugins=true" >> "$GITHUB_OUTPUT"
-          fi
-
-  build:
-    name: Build ${{ matrix.plugin }}
-    needs: registry
-    if: needs.registry.outputs.has-plugins == 'true'
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        plugin: ${{ fromJSON(needs.registry.outputs.plugins) }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-
-      # Each plugin pins its own Yarn via "packageManager" and resolves its own
-      # dependencies — there is no shared lockfile or hoisted node_modules.
-      - name: Enable corepack
-        run: corepack enable
-
-      - name: Install (immutable)
-        working-directory: plugins/${{ matrix.plugin }}
-        run: yarn install --immutable
-
-      - name: Typecheck
-        working-directory: plugins/${{ matrix.plugin }}
-        run: yarn typecheck
-
-      # Opt-in: a plugin with no "test" script is not a plugin with a failing
-      # one. `yarn run --top-level` is not it — this asks package.json directly.
-      - name: Test
-        working-directory: plugins/${{ matrix.plugin }}
-        run: |
-          if node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then
-            yarn test
-          else
-            echo "no test script; skipping"
-          fi
-
-      # Also proves the built output matches what manifest.json declares. This
-      # runs on Linux with no Rust toolchain, so a sidecar plugin packages here
-      # in its mirror-only shape — which is exactly the shape worth checking on
-      # every push, because it is the one that must never break.
-      - name: Build and package
-        run: node scripts/package-plugin.mjs ${{ matrix.plugin }}
-
-      - uses: actions/upload-artifact@v5
-        with:
-          name: ${{ matrix.plugin }}
-          path: .out/*.zip
-          # scripts/package-plugin.mjs writes into .out/, a dotted (hidden)
-          # directory; upload-artifact@v4+ excludes hidden paths by default,
-          # which would drop the zip and trip if-no-files-found: error.
-          include-hidden-files: true
-          if-no-files-found: error
+      # Online: downloads each changed registration's zip and checks the copies
+      # beside it byte for byte. The permission changes land in the job summary.
+      - name: Check packages
+        run: node scripts/verify-packages.mjs --changed-from "$BASE"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
 
   template:
     name: Build template
@@ -108,8 +51,8 @@ jobs:
           node-version: 22
       - run: corepack enable
 
-      # The starter is not indexed, but every new plugin is copied from it —
-      # an unbuilt template rots silently and takes new contributors with it.
+      # Every author's repository begins as a copy of the starter - an unbuilt
+      # template rots silently and takes new authors with it.
       - name: Install (immutable)
         working-directory: template
         run: yarn install --immutable
@@ -118,6 +61,6 @@ jobs:
         working-directory: template
         run: yarn typecheck
 
-      - name: Build
+      - name: Build and package
         working-directory: template
-        run: yarn build
+        run: yarn build && node scripts/package.mjs

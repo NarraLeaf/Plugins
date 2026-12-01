@@ -9,6 +9,10 @@
       "url": "./schema/manifest.schema.json"
     },
     {
+      "fileMatch": ["/plugins/*/plugin.json"],
+      "url": "./schema/registration.schema.json"
+    },
+    {
       "fileMatch": ["/index.json"],
       "url": "./schema/index.schema.json"
     }
