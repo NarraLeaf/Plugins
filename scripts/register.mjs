@@ -3,6 +3,7 @@
  * Register a plugin, or a new version of one, from its release zip.
  *
  *   node scripts/register.mjs <zip-url> [--repository <url>] [--license <spdx>] [--category <name> ...]
+ *                                       [--from-package <path/to/package.json>]
  *
  * Downloads the zip, copies its manifest.json (and icon, if it declares one)
  * into plugins/<id>/, writes the zip's address into plugins/<id>/plugin.json and
@@ -10,6 +11,11 @@
  * plugin.json is kept; for a new one, --repository defaults to the GitHub
  * repository the zip is released from, and licence and categories must be
  * filled in before the pull request passes.
+ *
+ * --from-package takes licence, categories, keywords, homepage, studioVersion
+ * and localized listing from a plugin source's package.json (the `narraleaf`
+ * block), the way the registry read them when it held sources. The
+ * Official-Plugins release workflow registers with it.
  *
  * Then commit plugins/<id>/ and index.json and open a pull request to master.
  */
@@ -38,11 +44,11 @@ function flag(name) {
 function flags(name) {
     return argv.flatMap((arg, i) => (arg === name && argv[i + 1] ? [argv[i + 1]] : []));
 }
-const valueFlags = new Set(["--repository", "--license", "--category"]);
+const valueFlags = new Set(["--repository", "--license", "--category", "--from-package"]);
 const url = argv.find((arg, i) => !arg.startsWith("--") && !valueFlags.has(argv[i - 1]));
 
 if (!url) {
-    console.error("Usage: node scripts/register.mjs <zip-url> [--repository <url>] [--license <spdx>] [--category <name> ...]");
+    console.error("Usage: node scripts/register.mjs <zip-url> [--repository <url>] [--license <spdx>] [--category <name> ...] [--from-package <package.json>]");
     process.exit(1);
 }
 
@@ -101,6 +107,24 @@ const registration = existing
 const repository = flag("--repository") ?? (existing ? undefined : repositoryFromDownload(url));
 if (repository) {
     registration.repository = repository;
+}
+if (flag("--from-package")) {
+    const source = readJson(path.resolve(flag("--from-package")));
+    const meta = source.narraleaf ?? {};
+    if (source.license) {
+        registration.license = source.license;
+    }
+    if (Array.isArray(meta.categories)) {
+        registration.categories = meta.categories;
+    }
+    registration.keywords = Array.isArray(source.keywords) ? source.keywords : [];
+    for (const [key, value] of [["homepage", source.homepage], ["studioVersion", meta.studioVersion], ["locales", meta.locales]]) {
+        if (value === undefined) {
+            delete registration[key];
+        } else {
+            registration[key] = value;
+        }
+    }
 }
 if (flag("--license")) {
     registration.license = flag("--license");
