@@ -11,8 +11,9 @@ name: Mirror to GitCode
 #
 # When it runs:
 # - on every push to master;
-# - after release.yml publishes a release (it calls this workflow: a release created with the
-#   workflow's own token raises no `release` event for other workflows);
+# - after publish.yml republishes a merged registration, or the community branch's release.yml
+#   publishes a release (both call this workflow: a release created with the workflow's own token
+#   raises no `release` event for other workflows);
 # - when someone publishes a release by hand;
 # - by hand, from Actions > Mirror to GitCode > Run workflow.
 # Every run reconciles everything, so a run that was skipped or failed is caught up by the next.

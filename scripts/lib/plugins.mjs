@@ -1093,7 +1093,7 @@ export function validatePluginManifest(value) {
     }
 
     // Only the shape is decidable here — the icon is a file, and whether those
-    // bytes are a square image within the size limits is checked in loadPlugin,
+    // bytes are a square image within the size limits is checked in loadRegistration and loadSourcePlugin,
     // which has the directory. Both halves have to hold for Studio to install it.
     if (value.icon !== undefined) {
         const icon = typeof value.icon === "string" ? value.icon.trim() : "";
@@ -1282,10 +1282,12 @@ export function validatePluginManifest(value) {
 }
 
 /**
- * Load one plugin's manifest.json + package.json, cross-check the two, and
- * return the shape the index generator consumes.
+ * Load a plugin's *source* directory (manifest.json + package.json) and
+ * cross-check the two. The registry no longer holds plugin sources; this is
+ * what checks the starter under template/, which every author's repository
+ * begins from.
  */
-export function loadPlugin(dirName, { root = pluginsDir } = {}) {
+export function loadSourcePlugin(dirName, { root = pluginsDir } = {}) {
     const dir = path.join(root, dirName);
     const errors = [];
     const manifestPath = path.join(dir, "manifest.json");
@@ -1376,20 +1378,171 @@ export function loadPlugin(dirName, { root = pluginsDir } = {}) {
     return { dirName, dir, ok: true, manifest, pkg, meta };
 }
 
-/** Build the index.json entry for a validated plugin. */
+// ---------------------------------------------------------------------------
+// Registrations
+//
+// The registry holds no plugin sources. Each plugin is a directory
+// plugins/<id>/ with three kinds of file:
+//
+//   plugin.json    what the store lists that the package does not carry: where
+//                  the source lives, where the reviewed zip is downloaded from,
+//                  licence, categories, keywords, localized listing text;
+//   manifest.json  byte-for-byte the manifest inside that zip, so a reviewer
+//                  reads the permissions in the pull request's diff;
+//   <icon>         byte-for-byte the icon inside that zip, when it has one. The
+//                  store loads it from this repository at the release tag.
+//
+// CI downloads the zip and refuses the pull request if either copy differs
+// from what the zip holds (scripts/verify-packages.mjs). On merge the zip is
+// republished as this repository's own release (scripts/publish.mjs), and the
+// index points only there - an author replacing their release asset after
+// review changes nothing anyone installs.
+// ---------------------------------------------------------------------------
+
+export const REGISTRATION_FILE = "plugin.json";
+export const REGISTRATION_KEYS = [
+    "$schema",
+    "repository",
+    "download",
+    "license",
+    "categories",
+    "keywords",
+    "homepage",
+    "studioVersion",
+    "locales",
+];
+
+export function isHttpsUrl(value) {
+    if (typeof value !== "string") {
+        return false;
+    }
+    try {
+        return new URL(value).protocol === "https:";
+    } catch {
+        return false;
+    }
+}
+
+export function registrationDir(id) {
+    return path.join(pluginsDir, id);
+}
+
+/** Check plugin.json on its own. Returns a list of problems (empty when valid). */
+export function validateRegistration(value) {
+    const errors = [];
+    if (!isRecord(value)) {
+        return ["plugin.json must be a JSON object"];
+    }
+    for (const key of Object.keys(value)) {
+        if (!REGISTRATION_KEYS.includes(key)) {
+            errors.push(`plugin.json has an unknown key ${JSON.stringify(key)} (allowed: ${REGISTRATION_KEYS.join(", ")})`);
+        }
+    }
+    if (!isHttpsUrl(value.repository)) {
+        errors.push("plugin.json repository must be the https address of the plugin's source repository");
+    }
+    if (!isHttpsUrl(value.download)) {
+        errors.push("plugin.json download must be the https address of the release zip");
+    }
+    if (typeof value.license !== "string" || !value.license.trim()) {
+        errors.push("plugin.json license must be a non-empty SPDX identifier, e.g. MIT");
+    }
+    if (!Array.isArray(value.categories) || value.categories.length === 0) {
+        errors.push(`plugin.json categories must be a non-empty array (allowed: ${PLUGIN_CATEGORIES.join(", ")})`);
+    } else {
+        for (const category of value.categories) {
+            if (!PLUGIN_CATEGORIES.includes(category)) {
+                errors.push(`plugin.json has an unknown category ${JSON.stringify(category)} (allowed: ${PLUGIN_CATEGORIES.join(", ")})`);
+            }
+        }
+    }
+    if (value.keywords !== undefined && (!Array.isArray(value.keywords) || value.keywords.some(keyword => typeof keyword !== "string"))) {
+        errors.push("plugin.json keywords must be an array of strings");
+    }
+    if (value.homepage !== undefined && !isHttpsUrl(value.homepage)) {
+        errors.push("plugin.json homepage must be an https address");
+    }
+    if (value.studioVersion !== undefined && (typeof value.studioVersion !== "string" || !value.studioVersion.trim())) {
+        errors.push("plugin.json studioVersion must be a semver range string, e.g. >=1.0.0");
+    }
+    if (value.locales !== undefined) {
+        const localeErrors = [];
+        validateLocalized(value.locales, localeErrors);
+        errors.push(...localeErrors.map(message => `plugin.json ${message.replace(/^localized/, "locales")}`));
+    }
+    return errors;
+}
+
+/**
+ * Load plugins/<id>/: plugin.json, the copied manifest.json and icon. Offline -
+ * whether those copies match the downloaded zip is verify-packages.mjs's job.
+ */
+export function loadRegistration(dirName) {
+    const dir = registrationDir(dirName);
+    const registrationPath = path.join(dir, REGISTRATION_FILE);
+    const manifestPath = path.join(dir, "manifest.json");
+    if (!fs.existsSync(registrationPath)) {
+        return { dirName, dir, ok: false, errors: [`missing ${REGISTRATION_FILE}`] };
+    }
+    if (!fs.existsSync(manifestPath)) {
+        return { dirName, dir, ok: false, errors: ["missing manifest.json (copy it from the release zip: node scripts/register.mjs <zip-url>)"] };
+    }
+
+    let registration;
+    let manifest;
+    try {
+        registration = readJson(registrationPath);
+    } catch (error) {
+        return { dirName, dir, ok: false, errors: [`${REGISTRATION_FILE} is not valid JSON: ${error.message}`] };
+    }
+    try {
+        manifest = readJson(manifestPath);
+    } catch (error) {
+        return { dirName, dir, ok: false, errors: [`manifest.json is not valid JSON: ${error.message}`] };
+    }
+
+    const errors = validateRegistration(registration);
+    const result = validatePluginManifest(manifest);
+    if (!result.ok) {
+        errors.push(...result.errors.map(message => `manifest.json: ${message}`));
+    }
+    if (result.ok && manifest.id !== dirName) {
+        errors.push(`directory name must equal the plugin id (expected plugins/${manifest.id})`);
+    }
+
+    if (result.ok && typeof manifest.icon === "string" && manifest.icon.trim()) {
+        const icon = manifest.icon.trim();
+        const iconPath = path.join(dir, ...icon.split(/[\\/]+/));
+        if (!fs.existsSync(iconPath) || !fs.statSync(iconPath).isFile()) {
+            errors.push(`icon file not found: plugins/${dirName}/${icon} (copy it from the release zip)`);
+        } else {
+            const problem = validatePluginIconBytes(fs.readFileSync(iconPath), icon);
+            if (problem) {
+                errors.push(problem);
+            }
+        }
+    }
+
+    if (errors.length) {
+        return { dirName, dir, ok: false, errors };
+    }
+    return { dirName, dir, ok: true, manifest, registration };
+}
+
+/** Build the index.json entry for a validated registration. */
 export function toIndexEntry(plugin) {
-    const { manifest, pkg, meta } = plugin;
+    const { manifest, registration } = plugin;
     const entry = {
         id: manifest.id,
         name: manifest.name,
         version: manifest.version,
-        description: manifest.description ?? pkg.description ?? "",
+        description: manifest.description ?? "",
         publisher: manifest.publisher ?? "",
         path: `plugins/${manifest.id}`,
         targets: PLUGIN_ENTRY_TARGETS.filter(target => typeof manifest.entries?.[target] === "string"),
-        categories: [...(meta.categories ?? [])],
-        keywords: [...(pkg.keywords ?? [])],
-        license: pkg.license,
+        categories: [...registration.categories],
+        keywords: [...(registration.keywords ?? [])],
+        license: registration.license,
         contributes: {
             blueprintNodes: [...(manifest.contributes?.blueprintNodes ?? [])],
             widgets: [...(manifest.contributes?.widgets ?? [])],
@@ -1406,15 +1559,16 @@ export function toIndexEntry(plugin) {
     if (manifest.icon) {
         entry.icon = iconUrl(manifest.id, manifest.version, manifest.icon.trim());
     }
-    if (meta.studioVersion) {
-        entry.studioVersion = meta.studioVersion;
+    if (registration.studioVersion) {
+        entry.studioVersion = registration.studioVersion;
     }
-    if (pkg.homepage) {
-        entry.homepage = pkg.homepage;
+    if (registration.homepage) {
+        entry.homepage = registration.homepage;
     }
-    if (meta.locales) {
-        entry.locales = meta.locales;
+    if (registration.locales) {
+        entry.locales = registration.locales;
     }
+    entry.source = registration.repository;
     return entry;
 }
 

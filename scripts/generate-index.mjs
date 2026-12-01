@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Regenerate index.json from the manifests under plugins/.
+ * Regenerate index.json from the registrations under plugins/.
  *
- * index.json is derived, never hand-edited: manifest.json + package.json are
- * the single source of truth. Release URLs are computed from (id, version)
- * rather than read from the GitHub API, so a version bump and its index entry
- * land in the same reviewable PR — before the tag is pushed.
+ * index.json is derived, never hand-edited: each plugins/<id>/plugin.json and
+ * the manifest.json copied beside it are the single source of truth. Release
+ * URLs are computed from (id, version) and always point at this repository's
+ * own release - the copy publish.mjs makes on merge - never at the author's.
  *
  * Usage:
  *   node scripts/generate-index.mjs           # write index.json
@@ -17,17 +17,17 @@ import {
     buildIndex,
     indexPath,
     listPluginDirs,
-    loadPlugin,
+    loadRegistration,
     writeJson,
 } from "./lib/plugins.mjs";
 
 const check = process.argv.includes("--check");
 
-const loaded = listPluginDirs().map(dirName => loadPlugin(dirName));
+const loaded = listPluginDirs().map(dirName => loadRegistration(dirName));
 const invalid = loaded.filter(plugin => !plugin.ok);
 
 if (invalid.length) {
-    console.error("Cannot generate index.json — fix these first (node scripts/validate.mjs):");
+    console.error("Cannot generate index.json - fix these first (node scripts/validate.mjs):");
     for (const plugin of invalid) {
         console.error(`  plugins/${plugin.dirName}`);
         for (const error of plugin.errors) {

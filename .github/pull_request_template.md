@@ -1,26 +1,41 @@
-<!-- Pull requests target `develop`, not `master`. -->
+<!--
+Pull requests target `master`. See CONTRIBUTING.md (中文：CONTRIBUTING.zh-CN.md).
+For a plugin whose source is on the `community` branch, open the source change against `community` instead.
+-->
 
-## What does this plugin do?
+## Type of change
 
-<!-- One or two sentences. For changes to an existing plugin, describe what changed. -->
+- [ ] Register a new plugin
+- [ ] Update a registered plugin
+- [ ] Registry tooling, template or docs
+
+## Plugin
+
+<!-- Skip for tooling changes. -->
+
+- Plugin id:
+- Version:
+- Source repository:
+- Release zip:
+
+### What does it do?
+
+<!-- One or two sentences. For an update, describe what changed since the registered version. -->
 
 ## Checklist
 
-- [ ] Directory name matches the `id` in `manifest.json`
-- [ ] `manifest.json` and `package.json` declare the same `version`
-- [ ] `yarn.lock` is committed
-- [ ] `yarn typecheck` and `yarn build` pass in the plugin directory
-- [ ] `node scripts/validate.mjs` passes
-- [ ] `index.json` regenerated with `node scripts/generate-index.mjs` and committed
+- [ ] `plugins/<id>/` and `index.json` were written by `node scripts/register.mjs <zip-url>` (or regenerated with `node scripts/generate-index.mjs` after editing `plugin.json`)
+- [ ] `node scripts/validate.mjs <id>` and `node scripts/verify-packages.mjs <id>` pass
+- [ ] The zip is built from the source repository at the tagged version
 - [ ] Every registered blueprint node / widget type is declared in `contributes`
-- [ ] Installed and tested the packaged zip in Studio
+- [ ] Installed and tested the zip in Studio
 
 ## Permissions
 
 <!--
 List every entry in `permissions` and why it is needed. Write "none" if empty.
-Plugins are not sandboxed, so an approved permission is real trust — requests
-without a stated reason will be sent back.
+For an update, say which permissions are new. Plugins are not sandboxed, so an
+approved permission is real trust - requests without a stated reason will be sent back.
 -->
 
 none
@@ -28,6 +43,6 @@ none
 ## Compatibility
 
 <!--
-For updates to an existing plugin: does this remove or rename any contributed
-type, or remove a pin? Those break saved graphs and require a major version bump.
+For an update: does this remove or rename any contributed type, or remove a pin?
+Those break saved graphs and require a major version bump.
 -->

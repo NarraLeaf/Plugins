@@ -34,12 +34,30 @@
       "narraleaf.steam-achievements.catalog"
     ],
     "agentTools": [
-      { "name": "narraleaf.steam-achievements.list", "write": false },
-      { "name": "narraleaf.steam-achievements.set_app_id", "write": true },
-      { "name": "narraleaf.steam-achievements.add_achievements", "write": true },
-      { "name": "narraleaf.steam-achievements.rename_achievements", "write": true },
-      { "name": "narraleaf.steam-achievements.remove_achievements", "write": true },
-      { "name": "narraleaf.steam-achievements.set_stats", "write": true }
+      {
+        "name": "narraleaf.steam-achievements.list",
+        "write": false
+      },
+      {
+        "name": "narraleaf.steam-achievements.set_app_id",
+        "write": true
+      },
+      {
+        "name": "narraleaf.steam-achievements.add_achievements",
+        "write": true
+      },
+      {
+        "name": "narraleaf.steam-achievements.rename_achievements",
+        "write": true
+      },
+      {
+        "name": "narraleaf.steam-achievements.remove_achievements",
+        "write": true
+      },
+      {
+        "name": "narraleaf.steam-achievements.set_stats",
+        "write": true
+      }
     ],
     "agentGuide": "agent/guide.md",
     "runtimeCapabilities": [
@@ -48,6 +66,55 @@
     "externalLinks": [
       "https://store.steampowered.com/app/*",
       "steam://store/*"
+    ],
+    "sidecars": [
+      {
+        "id": "narraleaf.steam-achievements.bridge",
+        "kind": "executable",
+        "transport": "stdio-jsonl",
+        "autostart": "onRequest",
+        "startupTimeoutMs": 5000,
+        "shutdownTimeoutMs": 3000,
+        "restart": {
+          "maxRetries": 2,
+          "backoffMs": 1000
+        },
+        "targets": {
+          "windows-x64": {
+            "entry": "bin/windows-x64/nl-steam-bridge.exe",
+            "include": [
+              "bin/windows-x64/nl-steam-bridge.exe",
+              "bin/windows-x64/steam_api64.dll"
+            ],
+            "sha256": {
+              "bin/windows-x64/nl-steam-bridge.exe": "d9ffd88ebbf5836821fba650a46f6bc86f8d58c574395d48d3c30302f5f084c4",
+              "bin/windows-x64/steam_api64.dll": "eb17909a76668cf9ae0b92a618a34a50f6c73d3a6787cb4dd8ce36a8b10bfb75"
+            }
+          },
+          "macos-universal": {
+            "entry": "bin/macos-universal/nl-steam-bridge",
+            "include": [
+              "bin/macos-universal/nl-steam-bridge",
+              "bin/macos-universal/libsteam_api.dylib"
+            ],
+            "sha256": {
+              "bin/macos-universal/nl-steam-bridge": "43043ca0ed006ec2420151f3ecb2de63731445f3b9fb778808951f0858aaed70",
+              "bin/macos-universal/libsteam_api.dylib": "1e2282e1032851e423b501c2c483586793f1d5e11585edaae4c78d6a3abad1eb"
+            }
+          },
+          "linux-x64": {
+            "entry": "bin/linux-x64/nl-steam-bridge",
+            "include": [
+              "bin/linux-x64/nl-steam-bridge",
+              "bin/linux-x64/libsteam_api.so"
+            ],
+            "sha256": {
+              "bin/linux-x64/nl-steam-bridge": "4db9e20bc178ae0984e750df54a3973506bfb8adddd381281e859836d6558be9",
+              "bin/linux-x64/libsteam_api.so": "ec4797f76a206eb0af627af0f0788eb5a2eabf5dee38ee0a6affbaa44a645f4e"
+            }
+          }
+        }
+      }
     ]
   },
   "permissions": []

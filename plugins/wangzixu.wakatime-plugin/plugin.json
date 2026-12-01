@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/registration.schema.json",
+  "repository": "https://github.com/NarraLeaf/Plugins/tree/community/plugins/wangzixu.wakatime-plugin",
+  "download": "https://github.com/NarraLeaf/Plugins/releases/download/wangzixu.wakatime-plugin%401.0.0/wangzixu.wakatime-plugin-1.0.0.zip",
+  "license": "MPL-2.0",
+  "categories": [
+    "integration",
+    "workflow"
+  ],
+  "keywords": [
+    "narraleaf",
+    "narraleaf-studio-plugin",
+    "wakatime",
+    "time-tracking",
+    "heartbeats",
+    "productivity"
+  ],
+  "studioVersion": ">=0.5.0",
+  "locales": {
+    "en": {
+      "name": "WakaTime",
+      "description": "Lets NarraLeaf Studio talk to WakaTime, reporting the hours as you put them in — so the effort is visible. (Type WakaTime in the command palette to change the settings.)"
+    }
+  }
+}

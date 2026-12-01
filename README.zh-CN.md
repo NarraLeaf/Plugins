@@ -1,15 +1,14 @@
 # NarraLeaf Plugins
 
-[NarraLeaf Studio](https://github.com/NarraLeaf/NarraLeaf-Studio) 的官方插件索引。
+[NarraLeaf Studio](https://github.com/NarraLeaf/NarraLeaf-Studio) 的插件索引：Studio 插件商店列出的内容，以及它安装的、经过审核的插件包。
 
-这里收录的每个插件都由 NarraLeaf 团队审核并发布。每个插件位于 [`plugins/`](plugins/) 下的独立目录中，各自解析依赖，并通过推送 git tag 独立发布。[`index.json`](index.json) 是生成的机器可读索引，供未来 Studio 内置的插件浏览器拉取。
+本仓库不存放插件源码。每个插件都在作者自己的仓库中开发；这里只为每个插件在 [`plugins/`](plugins/) 下保存一份**登记**，以及由它生成的 [`index.json`](index.json)，Studio 从 `master` 读取这份索引。每个版本都要经过一次 PR 审核，合并后其 zip 会重新发布为本仓库的 Release —— Studio 只安装这份副本。
 
 [English](README.md)
 
 ## 安装插件
 
-1. 从插件的 [Release](https://github.com/NarraLeaf/Plugins/releases) 下载 `.zip` 并解压，得到一个包含 `manifest.json` 的文件夹。
-2. 在 Studio 中：**启动器 → 插件 → 从文件夹安装**，选择该文件夹。
+在 Studio 中打开 **启动器 → 插件 → 商店** 直接安装。也可以手动安装：从本仓库的 [Release](https://github.com/NarraLeaf/Plugins/releases) 下载插件的 `.zip` 并解压，然后选择 **启动器 → 插件 → 从文件夹安装**，选中解压出的文件夹。
 
 完整步骤见 **[安装插件](https://narraleaf.com/zh/docs/studio/plugin/install-plugin)**。
 
@@ -17,68 +16,37 @@
 
 ## 编写插件
 
-复制 [`template/`](template/) 目录开始，然后参考文档站点上的指南：
+把 [`template/`](template/) 复制到你自己的新仓库中 —— 它本身就是一个完整的仓库，自带发布工作流 —— 然后参考文档站点上的指南：
 
-- **[制作插件](https://narraleaf.com/zh/docs/studio/plugin/create-first-plugin)** —— 从空目录到已安装插件。
-- **[API 参考](https://narraleaf.com/zh/docs/studio/plugin/api-reference)** —— studio 与 runtime 两个接口的逐个方法说明。
-- **[插件概览](https://narraleaf.com/zh/docs/studio/plugin)** —— 两个入口目标以及各部分如何配合。
+- **[编写插件](https://narraleaf.com/zh/docs/studio/plugin/create-first-plugin)** —— 从空文件夹到装进 Studio。
+- **[API 参考](https://narraleaf.com/zh/docs/studio/plugin/api-reference)** —— studio 与 runtime 两侧的接口，逐个方法说明。
+- **[插件概览](https://narraleaf.com/zh/docs/studio/plugin)** —— 两个入口目标，以及各部分如何配合。
 
-```bash
-cp -r template plugins/yourname.your-plugin
-cd plugins/yourname.your-plugin
-corepack enable
-yarn install
-yarn build
-```
+## 把插件上架到商店
 
-发起 PR 前，在本地校验并打包：
+先在你的仓库中发布 Release zip，再到这里提交一个登记它的 PR：
 
 ```bash
-node scripts/validate.mjs yourname.your-plugin       # Studio manifest 校验器的移植版本
-node scripts/generate-index.mjs                      # 重新生成 index.json
-node scripts/package-plugin.mjs yourname.your-plugin # 构建并打包到 .out/
+node scripts/register.mjs <zip 地址> --license MIT --category blueprint
 ```
 
-## 参与贡献
+更新也是同样的流程：发布新的 Release，提交新的 PR。详见 [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md)。
 
-详见 [CONTRIBUTING.md](CONTRIBUTING.md)。简版：
+## 一个版本如何发布
 
-1. 从 `develop` 拉分支。
-2. 在 `plugins/` 下新增或修改插件。
-3. 运行 `node scripts/generate-index.mjs` 并提交生成结果。
-4. 向 `develop` 发起 Pull Request。
+1. **提交 PR。** CI 下载 zip，检查 `plugins/<id>/manifest.json` 和图标与包内的文件逐字节一致，用移植自 Studio 的校验器校验 manifest，并在任务摘要中列出与上一版本相比的权限变化。
+2. **审核。** 维护者审阅插件的行为和权限，然后合并到 `master`。
+3. **发布。** [`publish.yml`](.github/workflows/publish.yml) 重新下载 zip、重复上述检查，并把它附加到本仓库的 `<plugin-id>@<version>` Release 上。`index.json` 只指向这些副本，因此作者在审核后替换自己 Release 里的文件，不会影响任何人安装到的内容。
+4. **镜像。** 仓库及其标签和 Release 会被复制到 [GitCode](https://gitcode.com/NarraLeaf/Plugins)，在访问不到 GitHub 的地区 Studio 从那里读取。
 
-| 分支      | 用途                                     |
-| --------- | ---------------------------------------- |
-| `master`  | 已发布状态。所有 release tag 都从这里打。 |
-| `develop` | 集成分支。所有 PR 都指向这里。            |
+## 分支与相关仓库
 
-发布以插件为单位：更新 `manifest.json` 和 `package.json` 中的 `version`，重新生成 `index.json`，合入 `master`，再推送 tag（`git tag narraleaf.example@1.0.0`）。发布工作流会在 tag、manifest、index 三者不一致时拒绝发布。
-
-## 发布（维护者）
-
-发布以插件为单位，**只由推送 `<plugin-id>@<version>` tag 触发** —— 没有别的方式会发布。[发布工作流](.github/workflows/release.yml) 会在 tag、插件的 `manifest.json` 版本、以及 `index.json` 中的条目三者不一致时拒绝发布，因此注册表条目必须在打 tag **之前**合入。
-
-1. **把插件 PR 合入 `develop`。** 此时只跑 CI，不发布。
-2. **把 `develop` 合入 `master`** —— `master` 只通过发布合并前进，所以这是一个合并提交（一旦 `master` 带上发布合并历史，快进就不再适用）。可以从 `develop` 向 `master` 发起 PR 合并，或在本地：
-
-   ```bash
-   git checkout master && git pull
-   git merge origin/develop        # 生成发布合并提交
-   git push origin master
-   ```
-
-3. **在 `master` 上打 tag，再推送 tag** —— 推送才会发布：
-
-   ```bash
-   git tag <plugin-id>@<version>          # 例如 narraleaf.example@1.0.0
-   git push origin <plugin-id>@<version>  # 只在本地 git tag 不会触发任何事
-   ```
-
-4. **观察发布：** `gh run watch --workflow Release`。工作流会校验、构建、打包，并把 `<plugin-id>-<version>.zip` 附加到一个 GitHub Release 上。下载地址是确定性的 —— `index.json` 已经指向它。
-
-升级已有插件是同一个循环：把 `manifest.json` **和** `package.json` 里的 `version` 一起更新，运行 `node scripts/generate-index.mjs`，合并，然后为新的 `<plugin-id>@<version>` 打 tag。
+| 位置 | 内容 |
+| ---- | ---- |
+| `master` | 索引本身。Studio 只读取这个分支，PR 也提交到这里。 |
+| `community` | 本仓库改为索引之前，在这里开发的社区插件的源码。从这个分支打 `<plugin-id>@<version>` 标签发布。 |
+| [NarraLeaf/Official-Plugins](https://github.com/NarraLeaf/Official-Plugins) | 官方 `narraleaf.*` 插件的源码。 |
 
 ## 许可证
 
-本仓库的索引工具采用 [MPL-2.0](LICENSE)，与 NarraLeaf Studio 一致。**每个插件在各自的 `package.json` 中声明自己的许可证**，依赖前请先确认。
+本仓库的索引工具采用 [MPL-2.0](LICENSE)，与 NarraLeaf Studio 一致。**每个插件在各自的登记中声明自己的许可证**，依赖前请先确认。

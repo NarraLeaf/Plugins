@@ -12,3 +12,7 @@ yarn.lock  linguist-generated=true -diff
 *.jpg      binary
 *.gif      binary
 *.webp     binary
+
+# Copied byte for byte out of the reviewed zip and compared byte for byte by CI,
+# so git must not rewrite their line endings.
+plugins/*/manifest.json -text

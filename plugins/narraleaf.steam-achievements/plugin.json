@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/registration.schema.json",
+  "repository": "https://github.com/NarraLeaf/Official-Plugins",
+  "download": "https://github.com/NarraLeaf/Plugins/releases/download/narraleaf.steam-achievements%400.4.0/narraleaf.steam-achievements-0.4.0.zip",
+  "license": "MPL-2.0",
+  "categories": [
+    "integration",
+    "blueprint"
+  ],
+  "keywords": [
+    "narraleaf",
+    "narraleaf-studio-plugin",
+    "steam",
+    "steamworks",
+    "achievements",
+    "stats",
+    "sidecar"
+  ],
+  "studioVersion": ">=1.6.0",
+  "locales": {
+    "zh-CN": {
+      "name": "Steam 成就",
+      "description": "在故事中或通过蓝图解锁 Steam 成就，并通过蓝图更新统计数据。进度保存在玩家设备上，桌面版游戏在 Steam 运行时同步到 Steam"
+    }
+  }
+}

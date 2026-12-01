@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
- * Validate every plugin under plugins/ (and the starter under template/).
+ * Validate every registration under plugins/ (and the starter under template/).
  *
- * Checks each manifest against a port of Studio's own validator, so a plugin
- * that passes here is one Studio will accept at install time.
+ * Offline: checks plugin.json, and the copied manifest.json against a port of
+ * Studio's own validator, so a plugin that passes here is one Studio will
+ * accept at install time. Whether the copies match the release zip is checked
+ * by scripts/verify-packages.mjs, which downloads it.
  *
  * Usage: node scripts/validate.mjs [pluginId ...]
  */
@@ -12,7 +14,8 @@ import fs from "node:fs";
 import path from "node:path";
 import {
     listPluginDirs,
-    loadPlugin,
+    loadRegistration,
+    loadSourcePlugin,
     repoRoot,
     templateDir,
 } from "./lib/plugins.mjs";
@@ -36,16 +39,16 @@ function report(label, result) {
 
 const dirs = only.length ? only : listPluginDirs();
 
-console.log(`Validating ${dirs.length} plugin(s) under plugins/`);
+console.log(`Validating ${dirs.length} registration(s) under plugins/`);
 for (const dirName of dirs) {
-    report(`plugins/${dirName}`, loadPlugin(dirName));
+    report(`plugins/${dirName}`, loadRegistration(dirName));
 }
 
-// The starter is not indexed, but it must stay installable — an unvalidated
-// template rots silently and every new plugin inherits the rot.
+// The starter is not indexed, but every author's repository begins as a copy of
+// it - an unvalidated template rots silently and every new plugin inherits the rot.
 if (!only.length && fs.existsSync(path.join(templateDir, "manifest.json"))) {
     console.log("Validating template/");
-    report("template", loadPlugin(path.basename(templateDir), { root: repoRoot }));
+    report("template", loadSourcePlugin(path.basename(templateDir), { root: repoRoot }));
 }
 
 console.log("");
