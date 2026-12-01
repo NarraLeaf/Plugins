@@ -94,7 +94,7 @@ Maintainers merge to `master`. [`publish.yml`](.github/workflows/publish.yml) th
 
 ## For maintainers
 
-- **Official plugins** are developed and reviewed in [NarraLeaf/Official-Plugins](https://github.com/NarraLeaf/Official-Plugins). Its release workflow opens the registration pull request here by itself when the `REGISTRY_TOKEN` secret is set, and sets it to auto-merge: the required `Registry` check still compares the zip with the registration, and GitHub merges once it passes. Without the secret, run `register.mjs` with the new release's zip.
+- **Official plugins** are developed and reviewed in [NarraLeaf/Official-Plugins](https://github.com/NarraLeaf/Official-Plugins). Its release workflow opens the registration pull request here by itself — as the registry GitHub App when that is configured there, otherwise with a personal `REGISTRY_TOKEN` — and sets it to auto-merge: the required `Registry` check still compares the zip with the registration, and GitHub merges once it passes. With neither, run `register.mjs` with the new release's zip.
 - **`master` is protected**: changes arrive only through pull requests, and the `Registry` check must pass before one can merge. Auto-merge is enabled for the repository, and merged branches are deleted.
 - **Community plugins developed here before** live on the `community` branch. Pull requests for them target `community`; pushing a `<plugin-id>@<version>` tag there publishes the release in this repository, and a registration pull request to `master` lists it.
 
