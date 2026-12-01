@@ -31,10 +31,11 @@ export function createStarterNodes(): PluginBlueprintNodeDef[] {
                 { id: "in", kind: "input", semantic: "exec", label: "In" },
                 { id: "next", kind: "output", semantic: "exec", label: "Next" },
             ],
-            // Inspector params are the values a plugin node can read directly:
-            // they arrive on `ctx.params`. Reading a *data input pin* instead
-            // needs a host helper that the plugin API does not expose yet, so
-            // stick to params until it does.
+            // Inspector params are values set on the node itself; they arrive on
+            // `ctx.params`. A value wired in from another node comes through a
+            // data input pin instead: declare the pin and read it with
+            // `ctx.resolveInput?.(pinId)`, which follows the wire (undefined
+            // when nothing is connected).
             inspectorParams: [
                 { key: "message", label: "Message", kind: "string" },
             ],
