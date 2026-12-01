@@ -94,7 +94,8 @@ node scripts/register.mjs <新的 zip 地址>
 
 ## 维护者须知
 
-- **官方插件**在 [NarraLeaf/Official-Plugins](https://github.com/NarraLeaf/Official-Plugins) 中开发。设置了 `REGISTRY_TOKEN` 密钥时，它的发布工作流会自动到这里开登记 PR；否则用新 Release 的 zip 手动运行 `register.mjs`。
+- **官方插件**在 [NarraLeaf/Official-Plugins](https://github.com/NarraLeaf/Official-Plugins) 中开发和审核。设置了 `REGISTRY_TOKEN` 密钥时，它的发布工作流会自动到这里开登记 PR，并设为自动合并：必需的 `Registry` 检查照样比对 zip 与登记内容，通过后由 GitHub 自动合并。没有该密钥时，用新 Release 的 zip 手动运行 `register.mjs`。
+- **`master` 受保护**：改动只能通过 PR 进入，且必须通过 `Registry` 检查才能合并。仓库已开启自动合并，合并后的分支会自动删除。
 - **之前在本仓库开发的社区插件**位于 `community` 分支。针对它们的 PR 提交到 `community`；在该分支推送 `<plugin-id>@<version>` 标签会在本仓库发布 Release，再向 `master` 提交登记 PR 即可上架。
 
 ## 保持校验器与 Studio 一致
