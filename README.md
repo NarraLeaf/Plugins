@@ -1,10 +1,20 @@
-# NarraLeaf Plugins
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-transparent.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-light.png">
+  <img alt="NarraLeaf Project" src="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-light.png">
+</picture>
+
+<h1 align="center">NarraLeaf Plugins</h1>
+
+<h4 align="center">The plugin registry for NarraLeaf Studio</h4>
+
+<p align="center"><a href="https://www.narraleaf.com/docs/studio/plugin">Documentation</a></p>
+
+<p align="center">English | <a href="README.zh-CN.md">简体中文</a></p>
 
 The plugin registry for [NarraLeaf Studio](https://github.com/NarraLeaf/NarraLeaf-Studio): what Studio's plugin store lists, and the reviewed packages it installs.
 
 This repository holds no plugin source. Every plugin lives in its author's own repository; what lives here is a **registration** per plugin under [`plugins/`](plugins/) and the generated [`index.json`](index.json) that Studio reads from `master`. Each version is reviewed in a pull request, and on merge its zip is republished as a release of this repository — the only copy Studio installs.
-
-[简体中文](README.zh-CN.md)
 
 ## Install a plugin
 
