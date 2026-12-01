@@ -5,8 +5,9 @@
 | 插件 | 目录 |
 | ---- | ---- |
 | `helloyork.nekolang-i18n` | [`plugins/helloyork.nekolang-i18n`](plugins/helloyork.nekolang-i18n) |
-| `mewbaka.ren2leaf-bridge` | [`plugins/mewbaka.ren2leaf-bridge`](plugins/mewbaka.ren2leaf-bridge) |
 | `wangzixu.wakatime-plugin` | [`plugins/wangzixu.wakatime-plugin`](plugins/wangzixu.wakatime-plugin) |
+
+Ren2Leaf Bridge（`mewbaka.ren2leaf-bridge`）自 0.4.0 起移至 [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf/tree/main/plugin)，0.3.0 及以前的历史仍保留在这里。
 
 索引本身 —— Studio 插件商店读取的内容 —— 在 [`master`](https://github.com/NarraLeaf/Plugins/tree/master) 分支。新插件不再加到这里：它们在作者自己的仓库中开发，并在 `master` 上登记（见那里的[贡献指南](https://github.com/NarraLeaf/Plugins/blob/master/CONTRIBUTING.zh-CN.md)）。
 

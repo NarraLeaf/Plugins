@@ -5,8 +5,9 @@ Source of the community plugins that were developed in this repository before it
 | Plugin | Directory |
 | ------ | --------- |
 | `helloyork.nekolang-i18n` | [`plugins/helloyork.nekolang-i18n`](plugins/helloyork.nekolang-i18n) |
-| `mewbaka.ren2leaf-bridge` | [`plugins/mewbaka.ren2leaf-bridge`](plugins/mewbaka.ren2leaf-bridge) |
 | `wangzixu.wakatime-plugin` | [`plugins/wangzixu.wakatime-plugin`](plugins/wangzixu.wakatime-plugin) |
+
+Ren2Leaf Bridge (`mewbaka.ren2leaf-bridge`) moved to [MewBaka/Ren2Leaf](https://github.com/MewBaka/Ren2Leaf/tree/main/plugin) at 0.4.0; its history up to 0.3.0 stays here.
 
 The registry itself — what Studio's plugin store reads — is the [`master`](https://github.com/NarraLeaf/Plugins/tree/master) branch. New plugins are not added here: they live in their authors' own repositories and are registered on `master` (see its [contributing guide](https://github.com/NarraLeaf/Plugins/blob/master/CONTRIBUTING.md)).
 
