@@ -151,8 +151,8 @@
     {
       "id": "narraleaf.steam-achievements",
       "name": "Steam Achievements",
-      "version": "0.5.15",
-      "description": "Unlock Steam achievements from the story or from blueprints, and update stats from blueprints. Progress is saved on the player's device, and desktop builds send it to Steam whenever Steam is running.",
+      "version": "0.6.0",
+      "description": "Unlock Steam achievements, update stats, and control the Steam Overlay from story or blueprints. Progress is saved on the player's device, and desktop builds sync with Steam whenever it is running.",
       "publisher": "NarraLeaf Studio",
       "path": "plugins/narraleaf.steam-achievements",
       "targets": [
@@ -183,6 +183,8 @@
           "narraleaf.steam-achievements.getStat",
           "narraleaf.steam-achievements.available",
           "narraleaf.steam-achievements.language",
+          "narraleaf.steam-achievements.overlayStatus",
+          "narraleaf.steam-achievements.openOverlay",
           "narraleaf.steam-achievements.openStorePage",
           "narraleaf.steam-achievements.ownsDlc",
           "narraleaf.steam-achievements.resetAll"
@@ -192,11 +194,11 @@
       },
       "permissions": [],
       "release": {
-        "tag": "narraleaf.steam-achievements@0.5.15",
-        "page": "https://github.com/NarraLeaf/Plugins/releases/tag/narraleaf.steam-achievements%400.5.15",
-        "download": "https://github.com/NarraLeaf/Plugins/releases/download/narraleaf.steam-achievements%400.5.15/narraleaf.steam-achievements-0.5.15.zip"
+        "tag": "narraleaf.steam-achievements@0.6.0",
+        "page": "https://github.com/NarraLeaf/Plugins/releases/tag/narraleaf.steam-achievements%400.6.0",
+        "download": "https://github.com/NarraLeaf/Plugins/releases/download/narraleaf.steam-achievements%400.6.0/narraleaf.steam-achievements-0.6.0.zip"
       },
-      "icon": "https://raw.githubusercontent.com/NarraLeaf/Plugins/narraleaf.steam-achievements%400.5.15/plugins/narraleaf.steam-achievements/icon.png",
+      "icon": "https://raw.githubusercontent.com/NarraLeaf/Plugins/narraleaf.steam-achievements%400.6.0/plugins/narraleaf.steam-achievements/icon.png",
       "studioVersion": ">=1.6.0",
       "locales": {
         "zh-CN": {
