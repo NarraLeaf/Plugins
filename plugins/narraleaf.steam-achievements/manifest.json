@@ -2,12 +2,12 @@
   "manifestVersion": 2,
   "id": "narraleaf.steam-achievements",
   "name": "Steam Achievements",
-  "version": "0.5.15",
-  "description": "Unlock Steam achievements from the story or from blueprints, and update stats from blueprints. Progress is saved on the player's device, and desktop builds send it to Steam whenever Steam is running.",
+  "version": "0.6.0",
+  "description": "Unlock Steam achievements, update stats, and control the Steam Overlay from story or blueprints. Progress is saved on the player's device, and desktop builds sync with Steam whenever it is running.",
   "localized": {
     "zh": {
       "name": "Steam 成就",
-      "description": "在故事中或通过蓝图解锁 Steam 成就，并通过蓝图更新统计数据。进度保存在玩家设备上，桌面版游戏在 Steam 运行时同步到 Steam"
+      "description": "在故事中或通过蓝图解锁 Steam 成就、更新统计数据并控制 Steam Overlay。进度保存在玩家设备上，桌面版游戏在 Steam 运行时同步到 Steam"
     }
   },
   "publisher": "NarraLeaf Studio",
@@ -26,6 +26,8 @@
       "narraleaf.steam-achievements.getStat",
       "narraleaf.steam-achievements.available",
       "narraleaf.steam-achievements.language",
+      "narraleaf.steam-achievements.overlayStatus",
+      "narraleaf.steam-achievements.openOverlay",
       "narraleaf.steam-achievements.openStorePage",
       "narraleaf.steam-achievements.ownsDlc",
       "narraleaf.steam-achievements.resetAll"
@@ -63,6 +65,21 @@
     "runtimeCapabilities": [
       "store"
     ],
+    "buildConfig": [
+      {
+        "key": "appId",
+        "label": "Steam App ID",
+        "description": "The numeric Steam App ID for this game.",
+        "type": "text",
+        "scope": "global",
+        "platforms": [
+          "windows",
+          "macos",
+          "linux"
+        ],
+        "required": true
+      }
+    ],
     "externalLinks": [
       "https://store.steampowered.com/app/*",
       "steam://store/*"
@@ -87,7 +104,7 @@
               "bin/windows-x64/steam_api64.dll"
             ],
             "sha256": {
-              "bin/windows-x64/nl-steam-bridge.exe": "93a11b62b4a6951980dd78ebf64d23b54b326b8c5268a91142a5de34f0d63199",
+              "bin/windows-x64/nl-steam-bridge.exe": "fc574a6d6bcb68c781498df43596f2f060d8f4f0ec5670dbea6cbea4d1463d76",
               "bin/windows-x64/steam_api64.dll": "eb17909a76668cf9ae0b92a618a34a50f6c73d3a6787cb4dd8ce36a8b10bfb75"
             }
           },
@@ -98,7 +115,7 @@
               "bin/macos-universal/libsteam_api.dylib"
             ],
             "sha256": {
-              "bin/macos-universal/nl-steam-bridge": "d2c1b14b786f49f634fc4228261f7c76ea95a42263a2e18214dbe9693591fbe5",
+              "bin/macos-universal/nl-steam-bridge": "23b8465795fbb6d350630034680da8e69c276041e7177c26779a5596a293a595",
               "bin/macos-universal/libsteam_api.dylib": "1e2282e1032851e423b501c2c483586793f1d5e11585edaae4c78d6a3abad1eb"
             }
           },
@@ -109,7 +126,7 @@
               "bin/linux-x64/libsteam_api.so"
             ],
             "sha256": {
-              "bin/linux-x64/nl-steam-bridge": "62951fe776d1896930530cca558e1b82b0d8eac3ec2009715872ba70629e9415",
+              "bin/linux-x64/nl-steam-bridge": "db7c92feefdc02eb4bd9f46086a9f8f554f618585469fefa0076f099daa204eb",
               "bin/linux-x64/libsteam_api.so": "ec4797f76a206eb0af627af0f0788eb5a2eabf5dee38ee0a6affbaa44a645f4e"
             }
           }

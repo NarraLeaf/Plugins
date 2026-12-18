@@ -1,7 +1,7 @@
 {
   "$schema": "../../schema/registration.schema.json",
   "repository": "https://github.com/NarraLeaf/Official-Plugins",
-  "download": "https://github.com/NarraLeaf/Official-Plugins/releases/download/narraleaf.steam-achievements%400.5.15/narraleaf.steam-achievements-0.5.15.zip",
+  "download": "https://github.com/NarraLeaf/Official-Plugins/releases/download/narraleaf.steam-achievements%400.6.0/narraleaf.steam-achievements-0.6.0.zip",
   "license": "MPL-2.0",
   "categories": [
     "integration",
